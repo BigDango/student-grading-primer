@@ -1,2 +1,8 @@
 no-commit/
 node_modules/
+frontend/dist/
+.env
+*.env
+frontend/.env
+__pycache__/
+*.pyc
