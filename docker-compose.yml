@@ -7,14 +7,36 @@ services:
       POSTGRES_DB: marksdb
     # Pre-seed script is required as a volume to load mock database
     # Data inside the container is lost on restart unless you persist it with a volume.
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marksuser -d marksdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   backend:
-    # TODO: you will need to add to this
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: marksdb
+      DB_USER: marksuser
+      DB_PASSWORD: markspass
+    ports:
+      - "5000:5000"
 
   frontend:
-    # TODO: you will need to add to this
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
 
   automark:
     build: ./automark
@@ -23,3 +45,6 @@ services:
       - db
     profiles:
       - debug
+
+volumes:
+  postgres_data:
